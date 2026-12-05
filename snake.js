@@ -21,8 +21,11 @@ const hueCtx = hueCanvas.getContext("2d");
 const colorPreview = document.getElementById("colorPreview");
 const colorCode = document.getElementById("colorCode");
 const colorDone = document.getElementById("colorDone");
+const defaultColorButton = document.getElementById("defaultColorButton");
 
-let snakeColor = localStorage.getItem("snakeColor") || "#00FF00";
+const DEFAULT_COLOR = "#00FF00";
+
+let snakeColor = localStorage.getItem("snakeColor") || DEFAULT_COLOR;
 let pickerOpen = false;
 
 function updateScore() {
@@ -242,8 +245,18 @@ function closeColorPicker() {
     pickerOverlay.hidden = true;
 }
 
+function resetDefaultColor() {
+    snakeColor = DEFAULT_COLOR;
+    hsv = hexToHsv(DEFAULT_COLOR);
+
+    localStorage.setItem("snakeColor", DEFAULT_COLOR);
+
+    refreshColorPicker();
+}
+
 pickerButton.addEventListener("click", openColorPicker);
 colorDone.addEventListener("click", closeColorPicker);
+defaultColorButton.addEventListener("click", resetDefaultColor);
 
 pickerOverlay.addEventListener("click", event => {
     if (event.target === pickerOverlay) {
