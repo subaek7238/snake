@@ -12,6 +12,19 @@ let bestScore = Number(localStorage.getItem("snakeBestScore")) || 0;
 const scoreElement = document.getElementById("score");
 const bestScoreElement = document.getElementById("bestScore");
 
+const pickerOverlay = document.getElementById("pickerOverlay");
+const pickerButton = document.getElementById("colorPickerButton");
+const saturationCanvas = document.getElementById("saturationCanvas");
+const hueCanvas = document.getElementById("hueCanvas");
+const saturationCtx = saturationCanvas.getContext("2d");
+const hueCtx = hueCanvas.getContext("2d");
+const colorPreview = document.getElementById("colorPreview");
+const colorCode = document.getElementById("colorCode");
+const colorDone = document.getElementById("colorDone");
+
+let snakeColor = localStorage.getItem("snakeColor") || "#00FF00";
+let pickerOpen = false;
+
 function updateScore() {
     if (scoreElement) scoreElement.textContent = score;
     if (bestScoreElement) bestScoreElement.textContent = bestScore;
@@ -22,7 +35,229 @@ let food = {
     y: Math.floor(Math.random() * 20) * box
 };
 
-document.addEventListener("keydown", (event) => {
+function hexToHsv(hex) {
+    let r = parseInt(hex.slice(1, 3), 16) / 255;
+    let g = parseInt(hex.slice(3, 5), 16) / 255;
+    let b = parseInt(hex.slice(5, 7), 16) / 255;
+
+    let max = Math.max(r, g, b);
+    let min = Math.min(r, g, b);
+    let delta = max - min;
+
+    let h = 0;
+    let s = max === 0 ? 0 : delta / max;
+    let v = max;
+
+    if (delta !== 0) {
+        if (max === r) {
+            h = 60 * (((g - b) / delta) % 6);
+        } else if (max === g) {
+            h = 60 * ((b - r) / delta + 2);
+        } else {
+            h = 60 * ((r - g) / delta + 4);
+        }
+    }
+
+    if (h < 0) h += 360;
+
+    return { h, s, v };
+}
+
+function hsvToHex(h, s, v) {
+    let c = v * s;
+    let x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    let m = v - c;
+
+    let r = 0;
+    let g = 0;
+    let b = 0;
+
+    if (h < 60) {
+        r = c;
+        g = x;
+    } else if (h < 120) {
+        r = x;
+        g = c;
+    } else if (h < 180) {
+        g = c;
+        b = x;
+    } else if (h < 240) {
+        g = x;
+        b = c;
+    } else if (h < 300) {
+        r = x;
+        b = c;
+    } else {
+        r = c;
+        b = x;
+    }
+
+    const toHex = value =>
+        Math.round((value + m) * 255)
+            .toString(16)
+            .padStart(2, "0");
+
+    return "#" + toHex(r) + toHex(g) + toHex(b);
+}
+
+let hsv = hexToHsv(snakeColor);
+
+function updateSnakeColor() {
+    snakeColor = hsvToHex(hsv.h, hsv.s, hsv.v).toUpperCase();
+
+    colorPreview.style.backgroundColor = snakeColor;
+    colorCode.textContent = snakeColor;
+
+    localStorage.setItem("snakeColor", snakeColor);
+}
+
+function drawSaturationPicker() {
+    const width = saturationCanvas.width;
+    const height = saturationCanvas.height;
+
+    saturationCtx.clearRect(0, 0, width, height);
+
+    saturationCtx.fillStyle = hsvToHex(hsv.h, 1, 1);
+    saturationCtx.fillRect(0, 0, width, height);
+
+    const whiteGradient = saturationCtx.createLinearGradient(0, 0, width, 0);
+    whiteGradient.addColorStop(0, "white");
+    whiteGradient.addColorStop(1, "rgba(255,255,255,0)");
+
+    saturationCtx.fillStyle = whiteGradient;
+    saturationCtx.fillRect(0, 0, width, height);
+
+    const blackGradient = saturationCtx.createLinearGradient(0, 0, 0, height);
+    blackGradient.addColorStop(0, "rgba(0,0,0,0)");
+    blackGradient.addColorStop(1, "black");
+
+    saturationCtx.fillStyle = blackGradient;
+    saturationCtx.fillRect(0, 0, width, height);
+
+    const markerX = hsv.s * width;
+    const markerY = (1 - hsv.v) * height;
+
+    saturationCtx.beginPath();
+    saturationCtx.arc(markerX, markerY, 7, 0, Math.PI * 2);
+    saturationCtx.strokeStyle = "black";
+    saturationCtx.lineWidth = 3;
+    saturationCtx.stroke();
+
+    saturationCtx.beginPath();
+    saturationCtx.arc(markerX, markerY, 5, 0, Math.PI * 2);
+    saturationCtx.strokeStyle = "white";
+    saturationCtx.lineWidth = 2;
+    saturationCtx.stroke();
+}
+
+function drawHuePicker() {
+    const width = hueCanvas.width;
+    const height = hueCanvas.height;
+
+    const gradient = hueCtx.createLinearGradient(0, 0, width, 0);
+
+    for (let i = 0; i <= 360; i += 60) {
+        gradient.addColorStop(i / 360, `hsl(${i}, 100%, 50%)`);
+    }
+
+    hueCtx.fillStyle = gradient;
+    hueCtx.fillRect(0, 0, width, height);
+
+    const markerX = (hsv.h / 360) * width;
+
+    hueCtx.beginPath();
+    hueCtx.moveTo(markerX, 0);
+    hueCtx.lineTo(markerX, height);
+    hueCtx.strokeStyle = "white";
+    hueCtx.lineWidth = 3;
+    hueCtx.stroke();
+}
+
+function refreshColorPicker() {
+    drawSaturationPicker();
+    drawHuePicker();
+    updateSnakeColor();
+}
+
+function changeSaturation(event) {
+    const rect = saturationCanvas.getBoundingClientRect();
+
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+
+    hsv.s = Math.max(0, Math.min(1, x));
+    hsv.v = 1 - Math.max(0, Math.min(1, y));
+
+    refreshColorPicker();
+}
+
+function changeHue(event) {
+    const rect = hueCanvas.getBoundingClientRect();
+
+    const x = (event.clientX - rect.left) / rect.width;
+
+    hsv.h = Math.max(0, Math.min(1, x)) * 360;
+
+    refreshColorPicker();
+}
+
+function bindCanvasDrag(element, callback) {
+    let dragging = false;
+
+    element.addEventListener("pointerdown", event => {
+        dragging = true;
+        element.setPointerCapture(event.pointerId);
+        callback(event);
+    });
+
+    element.addEventListener("pointermove", event => {
+        if (dragging) {
+            callback(event);
+        }
+    });
+
+    element.addEventListener("pointerup", () => {
+        dragging = false;
+    });
+
+    element.addEventListener("pointercancel", () => {
+        dragging = false;
+    });
+}
+
+bindCanvasDrag(saturationCanvas, changeSaturation);
+bindCanvasDrag(hueCanvas, changeHue);
+
+function openColorPicker() {
+    pickerOpen = true;
+    pickerOverlay.hidden = false;
+
+    hsv = hexToHsv(snakeColor);
+    refreshColorPicker();
+}
+
+function closeColorPicker() {
+    pickerOpen = false;
+    pickerOverlay.hidden = true;
+}
+
+pickerButton.addEventListener("click", openColorPicker);
+colorDone.addEventListener("click", closeColorPicker);
+
+pickerOverlay.addEventListener("click", event => {
+    if (event.target === pickerOverlay) {
+        closeColorPicker();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && pickerOpen) {
+        closeColorPicker();
+        return;
+    }
+
+    if (pickerOpen) return;
+
     const key = event.key.toLowerCase();
 
     if ((key === "arrowup" || key === "w") && direction !== "DOWN")
@@ -39,6 +274,8 @@ document.addEventListener("keydown", (event) => {
 });
 
 function setDirection(dir) {
+    if (pickerOpen) return;
+
     if (dir === "UP" && direction !== "DOWN") direction = "UP";
     else if (dir === "DOWN" && direction !== "UP") direction = "DOWN";
     else if (dir === "LEFT" && direction !== "RIGHT") direction = "LEFT";
@@ -47,13 +284,15 @@ function setDirection(dir) {
 
 function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     ctx.fillStyle = "white";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.fillStyle = "red";
     ctx.fillRect(food.x, food.y, box, box);
 
-    ctx.fillStyle = "lime";
+    ctx.fillStyle = snakeColor;
+
     snake.forEach((part, index) => {
         ctx.fillRect(part.x, part.y, box, box);
 
@@ -91,7 +330,7 @@ function draw() {
             ctx.fillRect(eye1.x, eye1.y, eyeSize, eyeSize);
             ctx.fillRect(eye2.x, eye2.y, eyeSize, eyeSize);
 
-            ctx.fillStyle = "lime";
+            ctx.fillStyle = snakeColor;
         }
     });
 
@@ -144,4 +383,10 @@ function draw() {
 }
 
 updateScore();
-setInterval(draw, 150);
+refreshColorPicker();
+
+setInterval(() => {
+    if (!pickerOpen) {
+        draw();
+    }
+}, 150);
