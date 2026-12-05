@@ -173,6 +173,30 @@
             text-align: center;
         }
 
+        #defaultColorControl {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        #defaultColorLabel {
+            font-size: 10px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        #defaultColorButton {
+            width: 34px;
+            height: 25px;
+            padding: 0;
+            border: 1px solid #000;
+            border-radius: 0;
+            background: #00FF00;
+            cursor: pointer;
+        }
+
         #colorDone {
             width: 100%;
             height: 44px;
@@ -255,6 +279,11 @@
             <div id="colorPreviewArea">
                 <div id="colorPreview"></div>
                 <div id="colorCode">#00FF00</div>
+
+                <div id="defaultColorControl">
+                    <span id="defaultColorLabel">기본 컬러</span>
+                    <button id="defaultColorButton" type="button"></button>
+                </div>
             </div>
 
             <button id="colorDone" type="button">Done</button>
