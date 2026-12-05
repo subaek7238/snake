@@ -20,6 +20,7 @@
             align-items: center;
             height: 100vh;
             overflow: hidden;
+            font-family: Arial, sans-serif;
         }
 
         #scoreBoard {
@@ -36,16 +37,26 @@
             white-space: nowrap;
         }
 
+        #colorControl {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
         #colorPickerButton {
             width: 34px;
-            height: 32px;
+            height: 25px;
             padding: 0;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            background: #f2f2f2;
-            font-size: 20px;
+            border: 1px solid #000;
+            border-radius: 0;
+            background: #00FF00;
             cursor: pointer;
-            flex-shrink: 0;
+        }
+
+        #colorControl span {
+            font-size: 11px;
+            font-weight: bold;
         }
 
         #gameContainer {
@@ -82,7 +93,7 @@
             width: 52px;
             height: 52px;
             font-size: 24px;
-            border-radius: 8px;
+            border-radius: 0;
             border: none;
             background: #dddddd;
         }
@@ -98,21 +109,21 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 1000;
+            z-index: 10000;
             padding: 16px;
         }
 
         #pickerOverlay[hidden] {
-            display: none;
+            display: none !important;
         }
 
         #pickerPanel {
             width: 100%;
             max-width: 320px;
             background: white;
-            border-radius: 12px;
+            border: 2px solid #000;
+            border-radius: 0;
             padding: 18px;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
         }
 
         #pickerTitle {
@@ -135,7 +146,6 @@
             height: 18px;
             display: block;
             margin-top: 14px;
-            border-radius: 4px;
             touch-action: none;
             cursor: pointer;
         }
@@ -151,8 +161,8 @@
         #colorPreview {
             width: 42px;
             height: 42px;
-            border: 2px solid #ddd;
-            border-radius: 6px;
+            border: 2px solid #000;
+            border-radius: 0;
             flex-shrink: 0;
         }
 
@@ -167,8 +177,8 @@
             width: 100%;
             height: 44px;
             margin-top: 16px;
-            border: none;
-            border-radius: 7px;
+            border: 1px solid #000;
+            border-radius: 0;
             background: #222;
             color: white;
             font-size: 15px;
@@ -179,6 +189,30 @@
         #colorDone:active {
             background: #444;
         }
+
+        @media (max-width: 390px) {
+            #scoreBoard {
+                width: calc(100vw - 32px);
+                font-size: 16px;
+            }
+
+            #gameContainer {
+                width: min(360px, calc(100vw - 32px));
+                height: min(360px, calc(100vw - 32px));
+            }
+        }
+
+        @media (max-height: 650px) {
+            #controls {
+                margin-top: 8px;
+                gap: 4px;
+            }
+
+            .btn {
+                width: 44px;
+                height: 44px;
+            }
+        }
     </style>
 </head>
 
@@ -187,9 +221,10 @@
     <div id="scoreBoard">
         <div>Score: <span id="score">0</span></div>
 
-        <button id="colorPickerButton" aria-label="Change snake color">
-            🎨
-        </button>
+        <div id="colorControl">
+            <button id="colorPickerButton" type="button"></button>
+            <span>color</span>
+        </div>
 
         <div>Best Score: <span id="bestScore">0</span></div>
     </div>
@@ -213,24 +248,16 @@
 
             <div id="pickerTitle">Choose Snake Color</div>
 
-            <canvas
-                id="saturationCanvas"
-                width="280"
-                height="190">
-            </canvas>
+            <canvas id="saturationCanvas" width="280" height="190"></canvas>
 
-            <canvas
-                id="hueCanvas"
-                width="280"
-                height="18">
-            </canvas>
+            <canvas id="hueCanvas" width="280" height="18"></canvas>
 
             <div id="colorPreviewArea">
                 <div id="colorPreview"></div>
                 <div id="colorCode">#00FF00</div>
             </div>
 
-            <button id="colorDone">Done</button>
+            <button id="colorDone" type="button">Done</button>
 
         </div>
     </div>
