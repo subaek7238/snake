@@ -26,8 +26,8 @@ let snakeColor = localStorage.getItem("snakeColor") || "#00FF00";
 let pickerOpen = false;
 
 function updateScore() {
-    if (scoreElement) scoreElement.textContent = score;
-    if (bestScoreElement) bestScoreElement.textContent = bestScore;
+    scoreElement.textContent = score;
+    bestScoreElement.textContent = bestScore;
 }
 
 let food = {
@@ -107,6 +107,7 @@ function updateSnakeColor() {
 
     colorPreview.style.backgroundColor = snakeColor;
     colorCode.textContent = snakeColor;
+    pickerButton.style.backgroundColor = snakeColor;
 
     localStorage.setItem("snakeColor", snakeColor);
 }
@@ -383,6 +384,7 @@ function draw() {
 }
 
 updateScore();
+pickerButton.style.backgroundColor = snakeColor;
 refreshColorPicker();
 
 setInterval(() => {
