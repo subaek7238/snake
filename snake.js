@@ -3,6 +3,8 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 const box = 20;
+const TICK_MS = 150;
+
 let snake = [{ x: 9 * box, y: 9 * box }];
 let direction = null;
 
@@ -27,6 +29,8 @@ const DEFAULT_COLOR = "#00FF00";
 
 let snakeColor = localStorage.getItem("snakeColor") || DEFAULT_COLOR;
 let pickerOpen = false;
+let previewColor = snakeColor;
+let gameTimer = null;
 
 function updateScore() {
     scoreElement.textContent = score;
@@ -107,6 +111,7 @@ let hsv = hexToHsv(snakeColor);
 
 function applyColor(hex) {
     snakeColor = hex.toUpperCase();
+    previewColor = snakeColor;
     hsv = hexToHsv(snakeColor);
 
     localStorage.setItem("snakeColor", snakeColor);
@@ -119,16 +124,11 @@ function applyColor(hex) {
     drawHuePicker();
 }
 
-function updateSnakeColor() {
-    const newColor = hsvToHex(hsv.h, hsv.s, hsv.v).toUpperCase();
+function updatePreviewColor() {
+    previewColor = hsvToHex(hsv.h, hsv.s, hsv.v).toUpperCase();
 
-    snakeColor = newColor;
-
-    pickerButton.style.backgroundColor = snakeColor;
-    colorPreview.style.backgroundColor = snakeColor;
-    colorCode.textContent = snakeColor;
-
-    localStorage.setItem("snakeColor", snakeColor);
+    colorPreview.style.backgroundColor = previewColor;
+    colorCode.textContent = previewColor;
 }
 
 function drawSaturationPicker() {
@@ -196,7 +196,7 @@ function drawHuePicker() {
 function refreshColorPicker() {
     drawSaturationPicker();
     drawHuePicker();
-    updateSnakeColor();
+    updatePreviewColor();
 }
 
 function changeSaturation(event) {
@@ -249,28 +249,55 @@ bindCanvasDrag(saturationCanvas, changeSaturation);
 bindCanvasDrag(hueCanvas, changeHue);
 
 function openColorPicker() {
+    if (pickerOpen) return;
+
     pickerOpen = true;
     pickerOverlay.hidden = false;
 
+    previewColor = snakeColor;
     hsv = hexToHsv(snakeColor);
+
     refreshColorPicker();
 }
 
 function closeColorPicker() {
+    if (!pickerOpen) return;
+
     pickerOpen = false;
     pickerOverlay.hidden = true;
+
+    previewColor = snakeColor;
+    hsv = hexToHsv(snakeColor);
+
+    colorPreview.style.backgroundColor = snakeColor;
+    colorCode.textContent = snakeColor;
+
+    drawSaturationPicker();
+    drawHuePicker();
+}
+
+function confirmColor() {
+    if (!pickerOpen) return;
+
+    snakeColor = previewColor.toUpperCase();
+
+    localStorage.setItem("snakeColor", snakeColor);
+    pickerButton.style.backgroundColor = snakeColor;
+
+    closeColorPicker();
 }
 
 function resetDefaultColor(event) {
     event.preventDefault();
     event.stopPropagation();
 
-    applyColor(DEFAULT_COLOR);
+    hsv = hexToHsv(DEFAULT_COLOR);
+    refreshColorPicker();
 }
 
 pickerButton.addEventListener("click", openColorPicker);
 
-colorDone.addEventListener("click", closeColorPicker);
+colorDone.addEventListener("click", confirmColor);
 
 defaultColorButton.addEventListener("click", resetDefaultColor);
 
@@ -290,26 +317,63 @@ document.addEventListener("keydown", event => {
 
     const key = event.key.toLowerCase();
 
-    if ((key === "arrowup" || key === "w") && direction !== "DOWN")
-        direction = "UP";
+    if (key === "arrowup" || key === "w") {
+        event.preventDefault();
+        setDirection("UP");
+    }
 
-    if ((key === "arrowdown" || key === "s") && direction !== "UP")
-        direction = "DOWN";
+    if (key === "arrowdown" || key === "s") {
+        event.preventDefault();
+        setDirection("DOWN");
+    }
 
-    if ((key === "arrowleft" || key === "a") && direction !== "RIGHT")
-        direction = "LEFT";
+    if (key === "arrowleft" || key === "a") {
+        event.preventDefault();
+        setDirection("LEFT");
+    }
 
-    if ((key === "arrowright" || key === "d") && direction !== "LEFT")
-        direction = "RIGHT";
+    if (key === "arrowright" || key === "d") {
+        event.preventDefault();
+        setDirection("RIGHT");
+    }
 });
+
+function scheduleNextTick() {
+    clearTimeout(gameTimer);
+
+    gameTimer = setTimeout(() => {
+        if (!pickerOpen) {
+            draw();
+        }
+
+        scheduleNextTick();
+    }, TICK_MS);
+}
 
 function setDirection(dir) {
     if (pickerOpen) return;
 
-    if (dir === "UP" && direction !== "DOWN") direction = "UP";
-    else if (dir === "DOWN" && direction !== "UP") direction = "DOWN";
-    else if (dir === "LEFT" && direction !== "RIGHT") direction = "LEFT";
-    else if (dir === "RIGHT" && direction !== "LEFT") direction = "RIGHT";
+    let validDirection = false;
+
+    if (dir === "UP" && direction !== "DOWN") {
+        validDirection = true;
+    } else if (dir === "DOWN" && direction !== "UP") {
+        validDirection = true;
+    } else if (dir === "LEFT" && direction !== "RIGHT") {
+        validDirection = true;
+    } else if (dir === "RIGHT" && direction !== "LEFT") {
+        validDirection = true;
+    }
+
+    if (!validDirection) return;
+
+    direction = dir;
+
+    clearTimeout(gameTimer);
+
+    draw();
+
+    scheduleNextTick();
 }
 
 function draw() {
@@ -416,8 +480,4 @@ updateScore();
 
 applyColor(snakeColor);
 
-setInterval(() => {
-    if (!pickerOpen) {
-        draw();
-    }
-}, 150);
+scheduleNextTick();
