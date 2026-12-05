@@ -245,17 +245,26 @@ function closeColorPicker() {
     pickerOverlay.hidden = true;
 }
 
-function resetDefaultColor() {
-    snakeColor = DEFAULT_COLOR;
+function resetDefaultColor(event) {
+    event.stopPropagation();
+
     hsv = hexToHsv(DEFAULT_COLOR);
+    snakeColor = DEFAULT_COLOR;
 
     localStorage.setItem("snakeColor", DEFAULT_COLOR);
 
-    refreshColorPicker();
+    pickerButton.style.backgroundColor = DEFAULT_COLOR;
+    colorPreview.style.backgroundColor = DEFAULT_COLOR;
+    colorCode.textContent = DEFAULT_COLOR;
+
+    drawSaturationPicker();
+    drawHuePicker();
 }
 
 pickerButton.addEventListener("click", openColorPicker);
+
 colorDone.addEventListener("click", closeColorPicker);
+
 defaultColorButton.addEventListener("click", resetDefaultColor);
 
 pickerOverlay.addEventListener("click", event => {
@@ -397,7 +406,9 @@ function draw() {
 }
 
 updateScore();
+
 pickerButton.style.backgroundColor = snakeColor;
+
 refreshColorPicker();
 
 setInterval(() => {
