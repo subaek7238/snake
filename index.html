@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -7,7 +8,7 @@
     <style>
         body {
             margin: 0;
-            background: #fff; /* 전체 화면 흰색 */
+            background: #fff;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -16,21 +17,27 @@
             overflow: hidden;
         }
 
+        #scoreBoard {
+            width: 400px;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
         #gameContainer {
             width: 400px;
             height: 400px;
-            background: white;          
-            border: 6px solid black;    
+            background: white;
+            border: 6px solid black;
             box-sizing: border-box;
             display: flex;
             justify-content: center;
             align-items: center;
             position: relative;
         }
-<div>
-    점수: <span id="score">0</span>
-    최고기록: <span id="bestScore">0</span>
-</div>
+
         canvas {
             background: white;
             width: 100%;
@@ -38,7 +45,6 @@
             display: block;
         }
 
-        /* 모바일 터치 버튼 UI */
         #controls {
             margin-top: 20px;
             display: flex;
@@ -68,11 +74,16 @@
     </style>
 </head>
 <body>
+
+    <div id="scoreBoard">
+        <div>점수: <span id="score">0</span></div>
+        <div>최고기록: <span id="bestScore">0</span></div>
+    </div>
+
     <div id="gameContainer">
         <canvas id="gameCanvas" width="400" height="400"></canvas>
     </div>
 
-    <!-- 모바일 터치 버튼 -->
     <div id="controls">
         <button class="btn" onclick="setDirection('UP')">▲</button>
         <div class="row">
@@ -85,5 +96,3 @@
     <script src="snake.js"></script>
 </body>
 </html>
-
-
