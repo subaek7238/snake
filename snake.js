@@ -105,12 +105,28 @@ function hsvToHex(h, s, v) {
 
 let hsv = hexToHsv(snakeColor);
 
-function updateSnakeColor() {
-    snakeColor = hsvToHex(hsv.h, hsv.s, hsv.v).toUpperCase();
+function applyColor(hex) {
+    snakeColor = hex.toUpperCase();
+    hsv = hexToHsv(snakeColor);
 
+    localStorage.setItem("snakeColor", snakeColor);
+
+    pickerButton.style.backgroundColor = snakeColor;
     colorPreview.style.backgroundColor = snakeColor;
     colorCode.textContent = snakeColor;
+
+    drawSaturationPicker();
+    drawHuePicker();
+}
+
+function updateSnakeColor() {
+    const newColor = hsvToHex(hsv.h, hsv.s, hsv.v).toUpperCase();
+
+    snakeColor = newColor;
+
     pickerButton.style.backgroundColor = snakeColor;
+    colorPreview.style.backgroundColor = snakeColor;
+    colorCode.textContent = snakeColor;
 
     localStorage.setItem("snakeColor", snakeColor);
 }
@@ -246,19 +262,10 @@ function closeColorPicker() {
 }
 
 function resetDefaultColor(event) {
+    event.preventDefault();
     event.stopPropagation();
 
-    hsv = hexToHsv(DEFAULT_COLOR);
-    snakeColor = DEFAULT_COLOR;
-
-    localStorage.setItem("snakeColor", DEFAULT_COLOR);
-
-    pickerButton.style.backgroundColor = DEFAULT_COLOR;
-    colorPreview.style.backgroundColor = DEFAULT_COLOR;
-    colorCode.textContent = DEFAULT_COLOR;
-
-    drawSaturationPicker();
-    drawHuePicker();
+    applyColor(DEFAULT_COLOR);
 }
 
 pickerButton.addEventListener("click", openColorPicker);
@@ -407,9 +414,7 @@ function draw() {
 
 updateScore();
 
-pickerButton.style.backgroundColor = snakeColor;
-
-refreshColorPicker();
+applyColor(snakeColor);
 
 setInterval(() => {
     if (!pickerOpen) {
