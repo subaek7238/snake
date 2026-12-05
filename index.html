@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -23,17 +23,17 @@
         }
 
         #scoreBoard {
-            width: 400px;
+            width: 360px;
             display: flex;
             justify-content: space-between;
-            margin-bottom: 12px;
-            font-size: 20px;
+            margin-bottom: 10px;
+            font-size: 18px;
             font-weight: bold;
         }
 
         #gameContainer {
-            width: 400px;
-            height: 400px;
+            width: 360px;
+            height: 360px;
             background: white;
             border: 6px solid #000;
             position: relative;
@@ -48,24 +48,24 @@
         }
 
         #controls {
-            margin-top: 20px;
+            margin-top: 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             user-select: none;
         }
 
         #controls .row {
             display: flex;
-            gap: 10px;
+            gap: 8px;
         }
 
         .btn {
-            width: 60px;
-            height: 60px;
-            font-size: 28px;
-            border-radius: 10px;
+            width: 52px;
+            height: 52px;
+            font-size: 24px;
+            border-radius: 8px;
             border: none;
             background: #dddddd;
         }
@@ -79,8 +79,8 @@
 <body>
 
     <div id="scoreBoard">
-        <div>점수: <span id="score">0</span></div>
-        <div>최고기록: <span id="bestScore">0</span></div>
+        <div>Score: <span id="score">0</span></div>
+        <div>Best: <span id="bestScore">0</span></div>
     </div>
 
     <div id="gameContainer">
