@@ -153,9 +153,9 @@
         #colorPreviewArea {
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-start;
             margin-top: 16px;
-            gap: 12px;
+            gap: 10px;
         }
 
         #colorPreview {
@@ -166,17 +166,11 @@
             flex-shrink: 0;
         }
 
-        #colorCode {
-            font-size: 15px;
-            font-weight: bold;
-            flex: 1;
-            text-align: center;
-        }
-
         #defaultColorControl {
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             gap: 3px;
             flex-shrink: 0;
         }
@@ -184,7 +178,6 @@
         #defaultColorLabel {
             font-size: 10px;
             font-weight: bold;
-            white-space: nowrap;
         }
 
         #defaultColorButton {
@@ -195,6 +188,14 @@
             border-radius: 0;
             background: #00FF00;
             cursor: pointer;
+            pointer-events: auto;
+        }
+
+        #colorCode {
+            font-size: 15px;
+            font-weight: bold;
+            flex: 1;
+            text-align: center;
         }
 
         #colorDone {
@@ -270,7 +271,7 @@
     <div id="pickerOverlay" hidden>
         <div id="pickerPanel">
 
-            <div id="pickerTitle">Choose Snake Color</div>
+            <div id="pickerTitle">Color</div>
 
             <canvas id="saturationCanvas" width="280" height="190"></canvas>
 
@@ -278,15 +279,16 @@
 
             <div id="colorPreviewArea">
                 <div id="colorPreview"></div>
-                <div id="colorCode">#00FF00</div>
 
                 <div id="defaultColorControl">
-                    <span id="defaultColorLabel">기본 컬러</span>
+                    <span id="defaultColorLabel">basic</span>
                     <button id="defaultColorButton" type="button"></button>
                 </div>
+
+                <div id="colorCode">#00FF00</div>
             </div>
 
-            <button id="colorDone" type="button">Done</button>
+            <button id="colorDone" type="button">OK</button>
 
         </div>
     </div>
