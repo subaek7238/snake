@@ -26,9 +26,26 @@
             width: 360px;
             display: flex;
             justify-content: space-between;
+            align-items: center;
             margin-bottom: 10px;
             font-size: 18px;
             font-weight: bold;
+        }
+
+        #scoreBoard > div {
+            white-space: nowrap;
+        }
+
+        #colorPickerButton {
+            width: 34px;
+            height: 32px;
+            padding: 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: #f2f2f2;
+            font-size: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
         }
 
         #gameContainer {
@@ -73,6 +90,95 @@
         .btn:active {
             background: #bbbbbb;
         }
+
+        #pickerOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+
+        #pickerOverlay[hidden] {
+            display: none;
+        }
+
+        #pickerPanel {
+            width: 100%;
+            max-width: 320px;
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        #pickerTitle {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        #saturationCanvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        #hueCanvas {
+            width: 100%;
+            height: 18px;
+            display: block;
+            margin-top: 14px;
+            border-radius: 4px;
+            touch-action: none;
+            cursor: pointer;
+        }
+
+        #colorPreviewArea {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 16px;
+            gap: 12px;
+        }
+
+        #colorPreview {
+            width: 42px;
+            height: 42px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        #colorCode {
+            font-size: 15px;
+            font-weight: bold;
+            flex: 1;
+            text-align: center;
+        }
+
+        #colorDone {
+            width: 100%;
+            height: 44px;
+            margin-top: 16px;
+            border: none;
+            border-radius: 7px;
+            background: #222;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #colorDone:active {
+            background: #444;
+        }
     </style>
 </head>
 
@@ -80,6 +186,11 @@
 
     <div id="scoreBoard">
         <div>Score: <span id="score">0</span></div>
+
+        <button id="colorPickerButton" aria-label="Change snake color">
+            🎨
+        </button>
+
         <div>Best Score: <span id="bestScore">0</span></div>
     </div>
 
@@ -94,6 +205,33 @@
             <button class="btn" onclick="setDirection('LEFT')">◀</button>
             <button class="btn" onclick="setDirection('DOWN')">▼</button>
             <button class="btn" onclick="setDirection('RIGHT')">▶</button>
+        </div>
+    </div>
+
+    <div id="pickerOverlay" hidden>
+        <div id="pickerPanel">
+
+            <div id="pickerTitle">Choose Snake Color</div>
+
+            <canvas
+                id="saturationCanvas"
+                width="280"
+                height="190">
+            </canvas>
+
+            <canvas
+                id="hueCanvas"
+                width="280"
+                height="18">
+            </canvas>
+
+            <div id="colorPreviewArea">
+                <div id="colorPreview"></div>
+                <div id="colorCode">#00FF00</div>
+            </div>
+
+            <button id="colorDone">Done</button>
+
         </div>
     </div>
 
