@@ -96,8 +96,6 @@
             border-radius: 0;
             border: none;
             background: #dddddd;
-            cursor: pointer;
-            touch-action: manipulation;
         }
 
         .btn:active {
@@ -211,7 +209,6 @@
             font-size: 15px;
             font-weight: bold;
             cursor: pointer;
-            touch-action: manipulation;
         }
 
         #colorDone:active {
@@ -262,12 +259,12 @@
     </div>
 
     <div id="controls">
-        <button class="btn" type="button" onclick="setDirection('UP')">▲</button>
+        <button class="btn" onclick="setDirection('UP')">▲</button>
 
         <div class="row">
-            <button class="btn" type="button" onclick="setDirection('LEFT')">◀</button>
-            <button class="btn" type="button" onclick="setDirection('DOWN')">▼</button>
-            <button class="btn" type="button" onclick="setDirection('RIGHT')">▶</button>
+            <button class="btn" onclick="setDirection('LEFT')">◀</button>
+            <button class="btn" onclick="setDirection('DOWN')">▼</button>
+            <button class="btn" onclick="setDirection('RIGHT')">▶</button>
         </div>
     </div>
 
